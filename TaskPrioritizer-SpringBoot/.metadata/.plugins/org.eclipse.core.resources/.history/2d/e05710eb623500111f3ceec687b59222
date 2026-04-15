@@ -1,0 +1,124 @@
+package com.dailytask.eisenhower.service.impl;
+
+import com.dailytask.eisenhower.dto.request.CreateUserRequest;
+import com.dailytask.eisenhower.dto.request.UpdateUserRequest;
+import com.dailytask.eisenhower.dto.response.UserResponse;
+import com.dailytask.eisenhower.entity.Role;
+import com.dailytask.eisenhower.entity.User;
+import com.dailytask.eisenhower.enums.RoleName;
+import com.dailytask.eisenhower.repository.RoleRepository;
+import com.dailytask.eisenhower.repository.UserRepository;
+import com.dailytask.eisenhower.service.interfaces.IAdminService;
+import com.dailytask.eisenhower.service.interfaces.IMailService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class AdminServiceImpl implements IAdminService {
+
+	private final UserRepository userRepository;
+	private final RoleRepository roleRepository;
+	private final PasswordEncoder passwordEncoder;
+	private final IMailService mailService;
+
+	public AdminServiceImpl(UserRepository userRepository, RoleRepository roleRepository,
+			PasswordEncoder passwordEncoder, IMailService mailService) {
+		this.userRepository = userRepository;
+		this.roleRepository = roleRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.mailService = mailService;
+	}
+
+	@Override
+	@Transactional
+	public UserResponse createUser(CreateUserRequest request) {
+		if (request.getRole() == RoleName.SUPER_ADMIN) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Cannot create SUPER_ADMIN through this endpoint");
+		}
+		if (userRepository.existsByUsername(request.getUsername())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+		}
+		if (userRepository.existsByEmail(request.getEmail())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+		}
+
+		Role role = roleRepository.findByRoleName(request.getRole()).orElseThrow(
+				() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role not found: " + request.getRole()));
+
+		String plainPassword = "Tmp@" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+
+		User user = new User();
+		user.setUsername(request.getUsername());
+		user.setEmail(request.getEmail());
+		user.setPassword(passwordEncoder.encode(plainPassword));
+		user.setEnabled(true);
+		user.setFirstLogin(true);
+		user.setRoles(Set.of(role));
+		user = userRepository.save(user);
+
+		try {
+			mailService.sendCredentialsEmail(user.getEmail(), user.getUsername(), plainPassword,
+					role.getRoleName().name());
+		} catch (Exception e) {
+			System.err.println("[AdminService] Mail failed: " + e.getMessage());
+		}
+		return toUserResponse(user);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<UserResponse> getAllUsers() {
+		return userRepository.findAll().stream().map(this::toUserResponse).collect(Collectors.toList());
+	}
+
+	@Override
+	@Transactional
+	public UserResponse updateUser(Long userId, UpdateUserRequest request) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+		if (request.getUsername() != null && !request.getUsername().isBlank()) {
+			if (!request.getUsername().equals(user.getUsername())
+					&& userRepository.existsByUsername(request.getUsername())) {
+				throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already taken");
+			}
+			user.setUsername(request.getUsername());
+		}
+		if (request.getEmail() != null && !request.getEmail().isBlank()) {
+			if (!request.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
+				throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already taken");
+			}
+			user.setEmail(request.getEmail());
+		}
+		return toUserResponse(userRepository.save(user));
+	}
+
+	@Override
+	@Transactional
+	public UserResponse setUserEnabled(Long userId, boolean enabled) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+		user.setEnabled(enabled);
+		return toUserResponse(userRepository.save(user));
+	}
+
+	private UserResponse toUserResponse(User user) {
+		UserResponse r = new UserResponse();
+		r.setId(user.getId());
+		r.setUsername(user.getUsername());
+		r.setEmail(user.getEmail());
+		r.setEnabled(user.isEnabled());
+		r.setFirstLogin(user.isFirstLogin());
+		r.setCreatedAt(user.getCreatedAt());
+		r.setRoles(user.getRoles().stream().map(role -> role.getRoleName().name()).collect(Collectors.toList()));
+		return r;
+	}
+}

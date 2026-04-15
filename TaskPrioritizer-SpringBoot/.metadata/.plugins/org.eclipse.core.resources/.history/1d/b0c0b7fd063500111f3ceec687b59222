@@ -1,0 +1,110 @@
+package com.rvz.dto.response;
+
+package com.dailytask.eisenhower.dto.response;
+
+import java.util.List;
+import java.util.Map;
+ 
+public class ManagerDashboardResponse {
+ 
+    private long totalTasks;
+    private long createdCount;
+    private long inProgressCount;
+    private long blockedCount;
+    private long completedCount;
+    private long droppedCount;
+    private long overdueCount;
+    private long pendingDelegations;
+    private long pendingDrops;
+    private List<TaskResponse> overdueTasks;
+    private Map<String, Long> developerCompletionStats;
+ 
+    public long getTotalTasks() {
+        return totalTasks;
+    }
+ 
+    public void setTotalTasks(long totalTasks) {
+        this.totalTasks = totalTasks;
+    }
+ 
+    public long getCreatedCount() {
+        return createdCount;
+    }
+ 
+    public void setCreatedCount(long createdCount) {
+        this.createdCount = createdCount;
+    }
+ 
+    public long getInProgressCount() {
+        return inProgressCount;
+    }
+ 
+    public void setInProgressCount(long inProgressCount) {
+        this.inProgressCount = inProgressCount;
+    }
+ 
+    public long getBlockedCount() {
+        return blockedCount;
+    }
+ 
+    public void setBlockedCount(long blockedCount) {
+        this.blockedCount = blockedCount;
+    }
+ 
+    public long getCompletedCount() {
+        return completedCount;
+    }
+ 
+    public void setCompletedCount(long completedCount) {
+        this.completedCount = completedCount;
+    }
+ 
+    public long getDroppedCount() {
+        return droppedCount;
+    }
+ 
+    public void setDroppedCount(long droppedCount) {
+        this.droppedCount = droppedCount;
+    }
+ 
+    public long getOverdueCount() {
+        return overdueCount;
+    }
+ 
+    public void setOverdueCount(long overdueCount) {
+        this.overdueCount = overdueCount;
+    }
+ 
+    public long getPendingDelegations() {
+        return pendingDelegations;
+    }
+ 
+    public void setPendingDelegations(long pendingDelegations) {
+        this.pendingDelegations = pendingDelegations;
+    }
+ 
+    public long getPendingDrops() {
+        return pendingDrops;
+    }
+ 
+    public void setPendingDrops(long pendingDrops) {
+        this.pendingDrops = pendingDrops;
+    }
+ 
+    public List<TaskResponse> getOverdueTasks() {
+        return overdueTasks;
+    }
+ 
+    public void setOverdueTasks(List<TaskResponse> overdueTasks) {
+        this.overdueTasks = overdueTasks;
+    }
+ 
+    public Map<String, Long> getDeveloperCompletionStats() {
+        return developerCompletionStats;
+    }
+ 
+    public void setDeveloperCompletionStats(Map<String, Long> developerCompletionStats) {
+        this.developerCompletionStats = developerCompletionStats;
+    }
+}
+ 

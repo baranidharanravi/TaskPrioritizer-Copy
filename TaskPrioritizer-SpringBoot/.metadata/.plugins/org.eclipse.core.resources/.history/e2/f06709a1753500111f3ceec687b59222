@@ -1,0 +1,39 @@
+package com.app.dailytask.auth;
+
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
+public class AuthController {
+
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    /**
+     * POST /api/auth/login
+     * Body: { "usernameOrEmail": "...", "password": "..." }
+     */
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(authService.login(request.getUsernameOrEmail(), request.getPassword()));
+    }
+
+    /**
+     * POST /api/auth/first-login-reset
+     * Body: { "userId": 1, "newPassword": "..." }
+     */
+    @PostMapping("/first-login-reset")
+    public ResponseEntity<Map<String, String>> firstLoginReset(
+            @Valid @RequestBody FirstLoginResetRequest request) {
+        authService.resetFirstLoginPassword(request.getUserId(), request.getNewPassword());
+        return ResponseEntity.ok(Map.of("message", "Password reset successfully. Please login again."));
+    }
+}

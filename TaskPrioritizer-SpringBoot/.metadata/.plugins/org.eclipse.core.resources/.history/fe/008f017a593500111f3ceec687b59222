@@ -1,0 +1,14 @@
+package com.taskprioritizer.dto;
+
+import jakarta.validation.constraints.NotBlank;
+
+public class DelegationRequestDto {
+
+    @NotBlank
+    private String reason;
+
+    public DelegationRequestDto() {}
+
+    public String getReason() { return reason; }
+    public void setReason(String reason) { this.reason = reason; }
+}

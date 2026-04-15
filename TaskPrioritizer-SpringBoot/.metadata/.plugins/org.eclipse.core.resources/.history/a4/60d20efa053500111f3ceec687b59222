@@ -1,0 +1,57 @@
+package com.rvz.dto.request;
+package com.dailytask.eisenhower.dto.request;
+
+import com.dailytask.eisenhower.enums.ImpactLevel;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+ 
+import java.time.LocalDate;
+ 
+public class CreateTaskRequest {
+ 
+    @NotBlank(message = "Title is required")
+    private String title;
+ 
+    private String description;
+ 
+    @NotNull(message = "Impact is required")
+    private ImpactLevel impact;
+ 
+    @NotNull(message = "Deadline is required")
+    @Future(message = "Deadline must be future only")
+    private LocalDate deadline;
+ 
+    public String getTitle() {
+        return title;
+    }
+ 
+    public void setTitle(String title) {
+        this.title = title;
+    }
+ 
+    public String getDescription() {
+        return description;
+    }
+ 
+    public void setDescription(String description) {
+        this.description = description;
+    }
+ 
+    public ImpactLevel getImpact() {
+        return impact;
+    }
+ 
+    public void setImpact(ImpactLevel impact) {
+        this.impact = impact;
+    }
+ 
+    public LocalDate getDeadline() {
+        return deadline;
+    }
+ 
+    public void setDeadline(LocalDate deadline) {
+        this.deadline = deadline;
+    }
+}
+ 

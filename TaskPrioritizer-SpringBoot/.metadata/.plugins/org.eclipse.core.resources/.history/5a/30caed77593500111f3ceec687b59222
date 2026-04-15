@@ -1,0 +1,14 @@
+package com.taskprioritizer.dto;
+
+import jakarta.validation.constraints.NotNull;
+
+public class AssignRequestDto {
+
+    @NotNull
+    private Long developerId;
+
+    public AssignRequestDto() {}
+
+    public Long getDeveloperId() { return developerId; }
+    public void setDeveloperId(Long developerId) { this.developerId = developerId; }
+}

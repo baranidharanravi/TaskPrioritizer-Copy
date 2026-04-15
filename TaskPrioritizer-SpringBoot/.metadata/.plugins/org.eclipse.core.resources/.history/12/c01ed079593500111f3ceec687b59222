@@ -1,0 +1,97 @@
+package com.taskprioritizer.controller;
+
+import com.taskprioritizer.dto.*;
+import com.taskprioritizer.entity.*;
+import com.taskprioritizer.service.ManagerService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/manager")
+@PreAuthorize("hasRole('MANAGER')")
+public class ManagerController {
+
+    private final ManagerService managerService;
+
+    public ManagerController(ManagerService managerService) {
+        this.managerService = managerService;
+    }
+
+    // ── Tasks ──────────────────────────────────────────────────────────
+    @PostMapping("/tasks")
+    public ResponseEntity<Task> createTask(@AuthenticationPrincipal UserDetails user,
+                                           @Valid @RequestBody TaskRequest req) {
+        return ResponseEntity.ok(managerService.createTask(user.getUsername(), req));
+    }
+
+    @PutMapping("/tasks/{id}")
+    public ResponseEntity<Task> updateTask(@PathVariable Long id,
+                                           @Valid @RequestBody TaskRequest req) {
+        return ResponseEntity.ok(managerService.updateTask(id, req));
+    }
+
+    @PatchMapping("/tasks/{id}/assign")
+    public ResponseEntity<Task> assignTask(@PathVariable Long id,
+                                           @Valid @RequestBody AssignRequestDto req) {
+        return ResponseEntity.ok(managerService.assignTask(id, req));
+    }
+
+    @GetMapping("/tasks")
+    public ResponseEntity<List<Task>> getTeamTasks(@AuthenticationPrincipal UserDetails user) {
+        return ResponseEntity.ok(managerService.getMyTeamTasks(user.getUsername()));
+    }
+
+    @GetMapping("/developers")
+    public ResponseEntity<List<User>> getDevelopers() {
+        return ResponseEntity.ok(managerService.getMyDevelopers());
+    }
+
+    // ── Delegation Requests ────────────────────────────────────────────
+    @GetMapping("/delegation-requests")
+    public ResponseEntity<List<DelegationRequest>> getDelegations(
+            @AuthenticationPrincipal UserDetails user) {
+        return ResponseEntity.ok(managerService.getPendingDelegations(user.getUsername()));
+    }
+
+    @PatchMapping("/delegation-requests/{id}/approve")
+    public ResponseEntity<DelegationRequest> approveDelegation(
+            @PathVariable Long id,
+            @RequestBody AssignRequestDto req) {
+        return ResponseEntity.ok(managerService.approveDelegation(id, req.getDeveloperId()));
+    }
+
+    @PatchMapping("/delegation-requests/{id}/reject")
+    public ResponseEntity<DelegationRequest> rejectDelegation(@PathVariable Long id) {
+        return ResponseEntity.ok(managerService.rejectDelegation(id));
+    }
+
+    // ── Drop Requests ──────────────────────────────────────────────────
+    @GetMapping("/drop-requests")
+    public ResponseEntity<List<DropRequest>> getDrops(@AuthenticationPrincipal UserDetails user) {
+        return ResponseEntity.ok(managerService.getPendingDrops(user.getUsername()));
+    }
+
+    @PatchMapping("/drop-requests/{id}/approve")
+    public ResponseEntity<DropRequest> approveDrop(@PathVariable Long id) {
+        return ResponseEntity.ok(managerService.approveDrop(id));
+    }
+
+    @PatchMapping("/drop-requests/{id}/reject")
+    public ResponseEntity<DropRequest> rejectDrop(@PathVariable Long id) {
+        return ResponseEntity.ok(managerService.rejectDrop(id));
+    }
+
+    // ── Dashboard ──────────────────────────────────────────────────────
+    @GetMapping("/dashboard")
+    public ResponseEntity<Map<String, Object>> getDashboard(
+            @AuthenticationPrincipal UserDetails user) {
+        return ResponseEntity.ok(managerService.getDashboard(user.getUsername()));
+    }
+}

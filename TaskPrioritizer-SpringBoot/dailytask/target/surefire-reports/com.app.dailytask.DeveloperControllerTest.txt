@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.app.dailytask.DeveloperControllerTest
+-------------------------------------------------------------------------------
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.478 s -- in com.app.dailytask.DeveloperControllerTest

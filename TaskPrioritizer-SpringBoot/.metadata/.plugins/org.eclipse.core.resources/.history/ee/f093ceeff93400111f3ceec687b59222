@@ -1,0 +1,5 @@
+package com.rvz.repository;
+
+public class RoleRepository {
+
+}

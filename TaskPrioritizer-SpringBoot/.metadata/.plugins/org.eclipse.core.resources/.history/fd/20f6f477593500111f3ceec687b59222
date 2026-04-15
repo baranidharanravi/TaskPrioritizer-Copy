@@ -1,0 +1,2 @@
+package com.taskprioritizer.enums;
+public enum Role { SUPER_ADMIN, MANAGER, DEVELOPER }

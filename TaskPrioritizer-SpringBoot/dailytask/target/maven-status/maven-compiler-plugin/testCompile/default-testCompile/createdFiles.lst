@@ -1,0 +1,4 @@
+com\app\dailytask\ManagerControllerTest.class
+com\app\dailytask\AuthControllerTest.class
+com\app\dailytask\DeveloperControllerTest.class
+com\app\dailytask\AdminControllerTest.class

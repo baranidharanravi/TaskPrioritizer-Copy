@@ -1,0 +1,134 @@
+package com.taskprioritizer.service;
+
+import com.taskprioritizer.dto.*;
+import com.taskprioritizer.entity.*;
+import com.taskprioritizer.enums.*;
+import com.taskprioritizer.repository.*;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class DeveloperService {
+
+    private final TaskRepository              taskRepo;
+    private final UserRepository              userRepo;
+    private final DelegationRequestRepository delegationRepo;
+    private final DropRequestRepository       dropRepo;
+
+    public DeveloperService(TaskRepository taskRepo,
+                            UserRepository userRepo,
+                            DelegationRequestRepository delegationRepo,
+                            DropRequestRepository dropRepo) {
+        this.taskRepo       = taskRepo;
+        this.userRepo       = userRepo;
+        this.delegationRepo = delegationRepo;
+        this.dropRepo       = dropRepo;
+    }
+
+    public List<Task> getMyTasks(String email) {
+        return taskRepo.findByAssignedTo(byEmail(email));
+    }
+
+    public Task updateTaskStatus(Long taskId, String email, TaskStatusUpdateRequest req) {
+        Task task = myTask(taskId, email);
+        if (req.getStatus() == TaskStatus.BLOCKED &&
+                (req.getBlockedReason() == null || req.getBlockedReason().isBlank())) {
+            throw new RuntimeException("Reason is required when status is BLOCKED");
+        }
+        task.setStatus(req.getStatus());
+        return taskRepo.save(task);
+    }
+
+    public Task setQuadrant(Long taskId, String email, Quadrant quadrant) {
+        Task task = myTask(taskId, email);
+        task.setQuadrant(quadrant);
+        return taskRepo.save(task);
+    }
+
+    public Task scheduleTask(Long taskId, String email, ScheduleTaskRequest req) {
+        Task task = myTask(taskId, email);
+        task.setScheduledDate(req.getScheduledDate());
+        return taskRepo.save(task);
+    }
+
+    public DelegationRequest submitDelegation(Long taskId, String email, DelegationRequestDto req) {
+        Task task = myTask(taskId, email);
+        User dev  = byEmail(email);
+
+        boolean hasPending = delegationRepo.findByRequestedBy(dev).stream()
+                .anyMatch(r -> r.getTask().getId().equals(taskId) && r.getStatus() == RequestStatus.PENDING);
+        if (hasPending) {
+            throw new RuntimeException("A pending delegation request already exists for this task");
+        }
+
+        DelegationRequest dr = new DelegationRequest();
+        dr.setTask(task);
+        dr.setRequestedBy(dev);
+        dr.setReason(req.getReason());
+        dr.setStatus(RequestStatus.PENDING);
+        return delegationRepo.save(dr);
+    }
+
+    public DropRequest submitDrop(Long taskId, String email, DropRequestDto req) {
+        Task task = myTask(taskId, email);
+        User dev  = byEmail(email);
+
+        boolean hasPending = dropRepo.findByRequestedBy(dev).stream()
+                .anyMatch(r -> r.getTask().getId().equals(taskId) && r.getStatus() == RequestStatus.PENDING);
+        if (hasPending) {
+            throw new RuntimeException("A pending drop request already exists for this task");
+        }
+
+        DropRequest dr = new DropRequest();
+        dr.setTask(task);
+        dr.setRequestedBy(dev);
+        dr.setReason(req.getReason());
+        dr.setStatus(RequestStatus.PENDING);
+        return dropRepo.save(dr);
+    }
+
+    public Map<String, Object> getDashboard(String email) {
+        User dev         = byEmail(email);
+        List<Task> tasks = taskRepo.findByAssignedTo(dev);
+
+        Map<String, Long> byStatus   = new LinkedHashMap<>();
+        Map<String, Long> byQuadrant = new LinkedHashMap<>();
+
+        for (TaskStatus s : TaskStatus.values()) {
+            byStatus.put(s.name(), tasks.stream().filter(t -> t.getStatus() == s).count());
+        }
+        for (Quadrant q : Quadrant.values()) {
+            byQuadrant.put(q.name(), tasks.stream().filter(t -> t.getQuadrant() == q).count());
+        }
+
+        List<Task> weekTasks   = taskRepo.findByUserSince(dev, LocalDateTime.now().minusDays(7));
+        long weeklyCompleted   = weekTasks.stream().filter(t -> t.getStatus() == TaskStatus.COMPLETED).count();
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("totalTasks",      tasks.size());
+        result.put("byStatus",        byStatus);
+        result.put("byQuadrant",      byQuadrant);
+        result.put("weeklyTasks",     weekTasks.size());
+        result.put("weeklyCompleted", weeklyCompleted);
+        return result;
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+    private Task myTask(Long taskId, String email) {
+        Task task = taskRepo.findById(taskId)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+        if (task.getAssignedTo() == null || !task.getAssignedTo().getEmail().equals(email)) {
+            throw new RuntimeException("This task is not assigned to you");
+        }
+        return task;
+    }
+
+    private User byEmail(String email) {
+        return userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+}

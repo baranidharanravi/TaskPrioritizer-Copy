@@ -1,0 +1,127 @@
+:root {
+  --primary : #27235c;
+  --purple  : #97247e;
+  --red     : #e01950;
+}
+ 
+body { background: #f4f5f7; font-family: system-ui, -apple-system, sans-serif; }
+ 
+/* ── Auth ─────────────────────────────────────── */
+.auth-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #27235c 0%, #97247e 60%, #e01950 100%);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.auth-card {
+  background: #fff; border-radius: 18px; padding: 2.2rem;
+  width: 100%; max-width: 410px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.28);
+}
+.auth-logo { font-size: 1.7rem; font-weight: 800; color: #27235c; }
+.auth-logo span { color: #97247e; }
+.auth-btn {
+  width: 100%; padding: 0.72rem; border: none; border-radius: 10px;
+  background: linear-gradient(135deg,#27235c,#97247e);
+  color: #fff; font-weight: 600; font-size: 0.96rem; cursor: pointer;
+}
+.auth-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+ 
+/* ── Sidebar ──────────────────────────────────── */
+.sidebar {
+  width: 235px; min-height: 100vh; flex-shrink: 0;
+  background: linear-gradient(180deg, #27235c, #1a1640);
+  color: #fff; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.sidebar-brand {
+  padding: 1.15rem 1.1rem; font-size: 1.1rem; font-weight: 800;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-brand span { color: #e99dce; }
+.sidebar-user {
+  padding: 0.8rem 1.1rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.nav-item .nav-link {
+  color: rgba(255,255,255,0.65); font-size: 0.875rem;
+  padding: 0.62rem 1.1rem; display: flex; align-items: center; gap: 0.65rem;
+  border-radius: 0; transition: all 0.15s; text-decoration: none;
+}
+.nav-item .nav-link:hover  { background: rgba(255,255,255,0.09); color: #fff; }
+.nav-item .nav-link.active { background: rgba(151,36,126,0.45); color: #fff; font-weight: 600; }
+.sidebar-footer { border-top: 1px solid rgba(255,255,255,0.1); }
+ 
+/* ── Main layout ──────────────────────────────── */
+.main-content { flex: 1; min-height: 100vh; background: #f4f5f7; min-width: 0; }
+.topbar {
+  background: #fff; border-bottom: 1px solid #e9ecef;
+  padding: 0.7rem 1.5rem; position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.page-content { padding: 1.6rem; }
+.page-title   { font-size: 1.2rem; font-weight: 700; color: #27235c; margin-bottom: 1.25rem; }
+ 
+/* ── Stat card ────────────────────────────────── */
+.stat-card {
+  background: #fff; border-radius: 13px; padding: 1.1rem;
+  border-left: 4px solid #27235c; box-shadow: 0 2px 10px rgba(0,0,0,0.06); height: 100%;
+}
+.stat-val { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+ 
+/* ── Productivity bar ─────────────────────────── */
+.prod-bar { background: #e9ecef; border-radius: 4px; overflow: hidden; height: 8px; }
+.prod-fill { height: 100%; border-radius: 4px; transition: width 0.55s ease; }
+ 
+/* ── Task cards ───────────────────────────────── */
+.task-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(278px,1fr)); gap: 1rem; }
+.task-card {
+  background: #fff; border-radius: 13px; padding: 1rem;
+  border-top: 4px solid #dee2e6; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transition: box-shadow 0.2s, transform 0.2s; position: relative;
+}
+.task-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); transform: translateY(-2px); }
+.task-card.q1 { border-top-color: #e01950; }
+.task-card.q2 { border-top-color: #27235c; }
+.task-card.q3 { border-top-color: #97247e; }
+.task-card.q4 { border-top-color: #6c757d; }
+.overridden-tag {
+  position: absolute; top: 0.45rem; right: 0.6rem;
+  font-size: 0.66rem; background: #97247e; color: #fff;
+  padding: 2px 7px; border-radius: 10px; font-weight: 600;
+}
+ 
+/* ── Filter pills ─────────────────────────────── */
+.fpill {
+  padding: 0.26rem 0.78rem; border-radius: 20px;
+  border: 1.5px solid #dee2e6; background: #fff;
+  font-size: 0.8rem; cursor: pointer; transition: all 0.15s;
+}
+.fpill:hover  { border-color: #27235c; color: #27235c; }
+.fpill.active { background: #27235c; border-color: #27235c; color: #fff; }
+ 
+/* ── Modals (React-controlled) ────────────────── */
+.modal-backdrop-custom {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.52);
+  z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+ 
+/* ── Purple btn ───────────────────────────────── */
+.btn-purple { background: #97247e; border: none; color: #fff; }
+.btn-purple:hover { background: #7d1d6a; color: #fff; }
+ 
+/* ── Score badge ──────────────────────────────── */
+.score-s { background: #fef3c7; color: #92400e; }
+.score-a { background: #dcfce7; color: #166534; }
+.score-b { background: #dbeafe; color: #1d4ed8; }
+.score-c { background: #f3e8ff; color: #6b21a8; }
+.score-d { background: #ffedd5; color: #9a3412; }
+.score-f { background: #fde8ec; color: #e01950; }
+ 
+/* ── Mobile sidebar ───────────────────────────── */
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed; top: 0; left: 0; z-index: 1030; height: 100vh;
+    transform: translateX(-100%); transition: transform 0.3s;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .task-grid { grid-template-columns: 1fr; }
+  .page-content { padding: 1rem; }
+}

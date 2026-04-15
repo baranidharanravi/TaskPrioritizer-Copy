@@ -1,0 +1,110 @@
+package com.app.dailytask.developer;
+
+import com.app.dailytask.dashboard.DashboardService;
+import com.app.dailytask.enums.Quadrant;
+import com.app.dailytask.enums.TaskStatus;
+import com.app.dailytask.task.Task;
+import com.app.dailytask.user.User;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/dev")
+@CrossOrigin(origins = "*")
+@PreAuthorize("hasRole('ROLE_DEVELOPER')")
+public class DeveloperController {
+
+    private final DeveloperService developerService;
+    private final DashboardService dashboardService;
+
+    public DeveloperController(DeveloperService developerService, DashboardService dashboardService) {
+        this.developerService = developerService;
+        this.dashboardService = dashboardService;
+    }
+
+    /** GET /api/dev/tasks  – list my assigned tasks */
+    @GetMapping("/tasks")
+    public ResponseEntity<List<Task>> getMyTasks(@AuthenticationPrincipal User developer) {
+        return ResponseEntity.ok(developerService.getMyTasks(developer));
+    }
+
+    /**
+     * PATCH /api/dev/tasks/{id}/status
+     * Body: { "status": "IN_PROGRESS", "reason": "optional reason (required for BLOCKED)" }
+     */
+    @PatchMapping("/tasks/{id}/status")
+    public ResponseEntity<Task> updateStatus(@PathVariable Long id,
+                                              @RequestBody Map<String, String> body,
+                                              @AuthenticationPrincipal User developer) {
+        String statusStr = body.get("status");
+        if (statusStr == null || statusStr.isBlank()) {
+            throw new RuntimeException("status field is required");
+        }
+        TaskStatus status;
+        try {
+            status = TaskStatus.valueOf(statusStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Invalid status: " + statusStr);
+        }
+        String reason = body.get("reason");
+        return ResponseEntity.ok(developerService.updateStatus(id, status, reason, developer));
+    }
+
+    /**
+     * PATCH /api/dev/tasks/{id}/priority
+     * Body: { "quadrant": "Q1_DO_FIRST" }
+     */
+    @PatchMapping("/tasks/{id}/priority")
+    public ResponseEntity<Task> overrideQuadrant(@PathVariable Long id,
+                                                  @RequestBody Map<String, String> body,
+                                                  @AuthenticationPrincipal User developer) {
+        String qStr = body.get("quadrant");
+        if (qStr == null || qStr.isBlank()) throw new RuntimeException("quadrant field is required");
+        Quadrant quadrant;
+        try {
+            quadrant = Quadrant.valueOf(qStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Invalid quadrant: " + qStr);
+        }
+        return ResponseEntity.ok(developerService.overrideQuadrant(id, quadrant, developer));
+    }
+
+    /**
+     * POST /api/dev/tasks/{id}/delegation
+     * Body: { "reason": "..." }
+     */
+    @PostMapping("/tasks/{id}/delegation")
+    public ResponseEntity<Map<String, String>> submitDelegation(@PathVariable Long id,
+                                                                  @RequestBody Map<String, String> body,
+                                                                  @AuthenticationPrincipal User developer) {
+        String reason = body.get("reason");
+        if (reason == null || reason.isBlank()) throw new RuntimeException("reason is required");
+        developerService.submitDelegation(id, reason, developer);
+        return ResponseEntity.ok(Map.of("message", "Delegation request submitted successfully"));
+    }
+
+    /**
+     * POST /api/dev/tasks/{id}/drop
+     * Body: { "reason": "..." }
+     */
+    @PostMapping("/tasks/{id}/drop")
+    public ResponseEntity<Map<String, String>> submitDrop(@PathVariable Long id,
+                                                           @RequestBody Map<String, String> body,
+                                                           @AuthenticationPrincipal User developer) {
+        String reason = body.get("reason");
+        if (reason == null || reason.isBlank()) throw new RuntimeException("reason is required");
+        developerService.submitDrop(id, reason, developer);
+        return ResponseEntity.ok(Map.of("message", "Drop request submitted successfully"));
+    }
+
+    /** GET /api/dev/dashboard */
+    @GetMapping("/dashboard")
+    public ResponseEntity<Map<String, Object>> getDashboard(@AuthenticationPrincipal User developer) {
+        return ResponseEntity.ok(dashboardService.getDeveloperDashboard(developer));
+    }
+}

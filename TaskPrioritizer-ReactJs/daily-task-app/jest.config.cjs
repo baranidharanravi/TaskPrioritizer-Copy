@@ -1,0 +1,11 @@
+// jest.config.cjs
+module.exports = {
+  testEnvironment: "jsdom",
+  setupFilesAfterEnv: ["<rootDir>/src/setupTests.js"],
+  moduleNameMapper: {
+    "\\.(css|less|sass|scss)$": "identity-obj-proxy",
+  },
+  transform: {
+    "^.+\\.[jt]sx?$": "babel-jest",
+  },
+};

@@ -1,0 +1,68 @@
+package com.rvz.security;
+
+package com.dailytask.eisenhower.security;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.List;
+
+import javax.crypto.SecretKey;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+ 
+@Component
+public class JwtTokenProvider {
+ 
+    @Value("${app.jwt.secret}")
+    private String jwtSecret;
+ 
+    @Value("${app.jwt.expirationMinutes}")
+    private int expirationMinutes;
+ 
+    private SecretKey getSigningKey() {
+        return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+    }
+ 
+    public String generateToken(Long userId, String username, String email, List<String> roles) {
+        Date now = new Date();
+        Date expiry = new Date(now.getTime() + (long) expirationMinutes * 60 * 1000);
+ 
+        return Jwts.builder()
+                .subject(username)
+                .claim("userId", userId)
+                .claim("email", email)
+                .claim("roles", roles)
+                .issuedAt(now)
+                .expiration(expiry)
+                .signWith(getSigningKey())
+                .compact();
+    }
+ 
+    public Claims extractClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+ 
+    public String extractUsername(String token) {
+        return extractClaims(token).getSubject();
+    }
+ 
+    public boolean validateToken(String token) {
+        try {
+            extractClaims(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+}
+ 

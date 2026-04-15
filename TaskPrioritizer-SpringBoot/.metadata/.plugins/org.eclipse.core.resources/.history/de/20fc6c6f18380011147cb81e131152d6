@@ -1,0 +1,296 @@
+package com.app.dailytask.seleniumtest;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.interactions.Actions;
+public class SELENIUMTESTCASETest {
+  private WebDriver driver;
+  private Map<String, Object> vars;
+  JavascriptExecutor js;
+  @Before
+  public void setUp() {
+    driver = new ChromeDriver();
+    js = (JavascriptExecutor) driver;
+    vars = new HashMap<String, Object>();
+  }
+  @After
+  public void tearDown() {
+    driver.quit();
+  }
+  @Test
+  public void sELENIUMTESTCASE() {
+    driver.get("http://localhost:3000/login");
+    driver.manage().window().setSize(new Dimension(1442, 816));
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kumar");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Ramkumar@123");
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("admin@dailytask.com");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Admin@1234");
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.linkText("User Management")).click();
+    {
+      WebElement element = driver.findElement(By.linkText("User Management"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).sendKeys("123");
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).click();
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.cssSelector(".is-invalid")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys("dharanbarani03@gmail.com");
+    driver.findElement(By.cssSelector(".is-invalid")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).sendKeys("a123");
+    driver.findElement(By.cssSelector(".d-flex")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys("aa@gamil");
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.cssSelector(".is-invalid")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys("aa@gmail.c");
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.cssSelector(".is-invalid")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys("aa@gmail.com.com");
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.cssSelector(".is-invalid")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys("dharanbarani03@gmail.com");
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys("dharanbarani03@gmail.com");
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys(Keys.ENTER);
+    driver.findElement(By.cssSelector(".is-invalid")).click();
+    driver.findElement(By.cssSelector(".form-select")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select"));
+      dropdown.findElement(By.xpath("//option[. = 'Developer']")).click();
+    }
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.cssSelector("tr:nth-child(2) .btn")).click();
+    driver.findElement(By.cssSelector(".btn-danger")).click();
+    driver.findElement(By.cssSelector("tr:nth-child(2) .btn")).click();
+    {
+      WebElement element = driver.findElement(By.cssSelector("tr:nth-child(2) .btn"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.cssSelector(".btn-success")).click();
+    driver.findElement(By.cssSelector(".logout-btn")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("admin@dailytask.com");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Admin@1234");
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("baranidharan253@gmail.com");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Barani@123");
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.cssSelector("tr:nth-child(2) .btn")).click();
+    driver.findElement(By.cssSelector(".btn-close")).click();
+    driver.findElement(By.cssSelector(".form-select")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select"));
+      dropdown.findElement(By.xpath("//option[. = 'Last Week']")).click();
+    }
+    driver.findElement(By.cssSelector("tr:nth-child(1) .btn")).click();
+    driver.findElement(By.cssSelector(".btn-close")).click();
+    driver.findElement(By.linkText("Tasks")).click();
+    driver.findElement(By.cssSelector("tr:nth-child(9) .btn")).click();
+    driver.findElement(By.cssSelector(".form-select")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select"));
+      dropdown.findElement(By.xpath("//option[. = 'Ram Kumar']")).click();
+    }
+    driver.findElement(By.cssSelector(".btn-primary:nth-child(2)")).click();
+    js.executeScript("window.scrollTo(0,0)");
+    driver.findElement(By.cssSelector(".btn-outline-secondary")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).click();
+    driver.findElement(By.cssSelector(".btn:nth-child(5)")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).sendKeys("123");
+    driver.findElement(By.cssSelector(".btn:nth-child(5)")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1) > .form-control")).sendKeys("A123");
+    driver.findElement(By.cssSelector(".btn:nth-child(5)")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).click();
+    driver.findElement(By.cssSelector(".mb-3:nth-child(2) > .form-control")).sendKeys("nfnan");
+    driver.findElement(By.cssSelector(".form-select")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select"));
+      dropdown.findElement(By.xpath("//option[. = 'Low Impact']")).click();
+    }
+    driver.findElement(By.cssSelector(".mb-4 > .form-control")).click();
+    driver.findElement(By.cssSelector(".mb-4 > .form-control")).sendKeys("2026-04-13T20:18");
+    driver.findElement(By.cssSelector(".btn:nth-child(5)")).click();
+    driver.findElement(By.cssSelector(".mb-4 > .form-control")).click();
+    driver.findElement(By.cssSelector(".mb-4 > .form-control")).sendKeys("2026-04-15T20:18");
+    driver.findElement(By.cssSelector(".btn:nth-child(5)")).click();
+    js.executeScript("window.scrollTo(0,0)");
+    driver.findElement(By.linkText("Pending Requests")).click();
+    driver.findElement(By.linkText("Team")).click();
+    {
+      WebElement element = driver.findElement(By.linkText("Team"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.cssSelector("tr:nth-child(4) .btn")).click();
+    driver.findElement(By.cssSelector(".logout-btn")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("baranidharan253@gmail.com");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Barani@123");
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kumar");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Ramkumar@123");
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.linkText("My Tasks")).click();
+    {
+      WebElement element = driver.findElement(By.linkText("My Tasks"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.cssSelector(".form-select:nth-child(1)")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select:nth-child(1)"));
+      dropdown.findElement(By.xpath("//option[. = 'Q1 Do First']")).click();
+    }
+    driver.findElement(By.cssSelector(".form-select:nth-child(1)")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select:nth-child(1)"));
+      dropdown.findElement(By.xpath("//option[. = 'All Quadrants']")).click();
+    }
+    {
+      WebElement element = driver.findElement(By.cssSelector(".card:nth-child(3) .d-flex .text-muted"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).clickAndHold().perform();
+    }
+    {
+      WebElement element = driver.findElement(By.cssSelector(".card:nth-child(3) .d-flex .text-muted"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.cssSelector(".card:nth-child(3) .d-flex .text-muted"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).release().perform();
+    }
+    driver.findElement(By.cssSelector(".page-content")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select:nth-child(2)"));
+      dropdown.findElement(By.xpath("//option[. = 'In Progress']")).click();
+    }
+    driver.findElement(By.cssSelector(".form-select:nth-child(2)")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".form-select:nth-child(2)"));
+      dropdown.findElement(By.xpath("//option[. = 'All Status']")).click();
+    }
+    driver.findElement(By.cssSelector(".card:nth-child(3) .btn")).click();
+    driver.findElement(By.cssSelector(".card-body > .form-select")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".card-body > .form-select"));
+      dropdown.findElement(By.xpath("//option[. = 'In Progress']")).click();
+    }
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.linkText("Delegate / Drop")).click();
+    {
+      WebElement element = driver.findElement(By.linkText("Delegate / Drop"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.cssSelector(".col-md-6:nth-child(1) .form-select")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".col-md-6:nth-child(1) .form-select"));
+      dropdown.findElement(By.xpath("//option[. = 'BackEnd Business Logic new']")).click();
+    }
+    driver.findElement(By.cssSelector(".form-control:nth-child(4)")).click();
+    driver.findElement(By.cssSelector(".btn-warning")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(4)")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(4)")).sendKeys("aa");
+    driver.findElement(By.cssSelector(".btn-warning")).click();
+    driver.findElement(By.cssSelector(".col-md-6:nth-child(2) .form-select")).click();
+    {
+      WebElement dropdown = driver.findElement(By.cssSelector(".col-md-6:nth-child(2) .form-select"));
+      dropdown.findElement(By.xpath("//option[. = 'jsedlsmpfs']")).click();
+    }
+    driver.findElement(By.cssSelector(".form-control:nth-child(4)")).click();
+    driver.findElement(By.cssSelector(".btn-danger")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(4)")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(4)")).sendKeys("aa");
+    driver.findElement(By.cssSelector(".btn-danger")).click();
+    driver.findElement(By.linkText("Priority Override")).click();
+    {
+      WebElement element = driver.findElement(By.linkText("Priority Override"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.cssSelector(".task-card:nth-child(3) > .btn")).click();
+    driver.findElement(By.cssSelector(".col-md-6:nth-child(4) > .border > div")).click();
+    driver.findElement(By.cssSelector(".btn:nth-child(2)")).click();
+    driver.findElement(By.cssSelector(".logout-btn")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kumar");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Ramkumar@123");
+    driver.findElement(By.cssSelector(".mb-3:nth-child(1)")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("baranidharan253@gmail.com");
+    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Barani@123");
+    driver.findElement(By.cssSelector(".btn-primary")).click();
+    driver.findElement(By.linkText("Tasks")).click();
+    {
+      WebElement element = driver.findElement(By.linkText("Tasks"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.linkText("Pending Requests")).click();
+    {
+      WebElement element = driver.findElement(By.linkText("Pending Requests"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element).perform();
+    }
+    {
+      WebElement element = driver.findElement(By.tagName("body"));
+      Actions builder = new Actions(driver);
+      builder.moveToElement(element, 0, 0).perform();
+    }
+    driver.findElement(By.cssSelector(".btn-success")).click();
+    driver.findElement(By.cssSelector(".btn-success:nth-child(2)")).click();
+    driver.findElement(By.cssSelector(".btn-outline-secondary")).click();
+    driver.findElement(By.cssSelector(".btn-danger")).click();
+    driver.findElement(By.cssSelector(".gap-2 > .btn-danger")).click();
+  }
+}

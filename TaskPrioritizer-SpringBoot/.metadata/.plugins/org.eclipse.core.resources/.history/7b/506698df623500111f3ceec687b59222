@@ -1,0 +1,11 @@
+package com.dailytask.eisenhower.service.interfaces;
+import com.dailytask.eisenhower.dto.request.CreateUserRequest;
+import com.dailytask.eisenhower.dto.request.UpdateUserRequest;
+import com.dailytask.eisenhower.dto.response.UserResponse;
+import java.util.List;
+public interface IAdminService {
+    UserResponse createUser(CreateUserRequest request);
+    List<UserResponse> getAllUsers();
+    UserResponse updateUser(Long userId, UpdateUserRequest request);
+    UserResponse setUserEnabled(Long userId, boolean enabled);
+}

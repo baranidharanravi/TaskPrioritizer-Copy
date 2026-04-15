@@ -1,0 +1,60 @@
+package com.app.dailytask.seleniumtest;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+class LoginPageTest {
+	private WebDriver driver;
+	private Map<String, Object> vars;
+	JavascriptExecutor js;
+
+	@Before
+	public void setUp() {
+		driver = new ChromeDriver();
+		js = (JavascriptExecutor) driver;
+		vars = new HashMap<String, Object>();
+	}
+
+	
+	@Test
+	public void lOGINPAGETEST() {
+		driver.get("http://localhost:3000/login");
+		driver.manage().window().setSize(new Dimension(1442, 816));
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("baranidharan253@gmail.com");
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Barani@123");
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kumar");
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Ramkumar@123");
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kuma");
+		driver.findElement(By.cssSelector(".btn-primary")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kumam");
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Ramkumar@12");
+		driver.findElement(By.cssSelector(".btn-primary")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).click();
+		driver.findElement(By.cssSelector(".bi")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Ramkumar@123");
+		driver.findElement(By.cssSelector(".btn-primary")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(1)")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+		driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kumar");
+		driver.findElement(By.cssSelector(".btn-primary")).click();
+	}
+	@After
+	public void tearDown() {
+		driver.quit();
+	}
+
+
+}

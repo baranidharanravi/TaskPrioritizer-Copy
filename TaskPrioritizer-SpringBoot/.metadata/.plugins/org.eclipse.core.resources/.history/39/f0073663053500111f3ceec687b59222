@@ -1,0 +1,93 @@
+package com.rvz.entity;
+
+@Entity
+@Table(name = "task_assignment_history")
+public class TaskAssignmentHistory {
+
+   @Id
+   @GeneratedValue(strategy = GenerationType.IDENTITY)
+   private Long id;
+
+   @ManyToOne(optional = false)
+   @JoinColumn(name = "task_id")
+   private Task task;
+
+   @ManyToOne
+   @JoinColumn(name = "assigned_from")
+   private User assignedFrom;
+
+   @ManyToOne(optional = false)
+   @JoinColumn(name = "assigned_to")
+   private User assignedTo;
+
+   @ManyToOne(optional = false)
+   @JoinColumn(name = "assigned_by")
+   private User assignedBy;
+
+   @Column(columnDefinition = "TEXT")
+   private String reason;
+
+   @Column(name = "assigned_at", nullable = false)
+   private LocalDateTime assignedAt;
+
+   @PrePersist
+   public void prePersist() {
+       this.assignedAt = LocalDateTime.now();
+   }
+
+   public Long getId() {
+       return id;
+   }
+
+   public void setId(Long id) {
+       this.id = id;
+   }
+
+   public Task getTask() {
+       return task;
+   }
+
+   public void setTask(Task task) {
+       this.task = task;
+   }
+
+   public User getAssignedFrom() {
+       return assignedFrom;
+   }
+
+   public void setAssignedFrom(User assignedFrom) {
+       this.assignedFrom = assignedFrom;
+   }
+
+   public User getAssignedTo() {
+       return assignedTo;
+   }
+
+   public void setAssignedTo(User assignedTo) {
+       this.assignedTo = assignedTo;
+   }
+
+   public User getAssignedBy() {
+       return assignedBy;
+   }
+
+   public void setAssignedBy(User assignedBy) {
+       this.assignedBy = assignedBy;
+   }
+
+   public String getReason() {
+       return reason;
+   }
+
+   public void setReason(String reason) {
+       this.reason = reason;
+   }
+
+   public LocalDateTime getAssignedAt() {
+       return assignedAt;
+   }
+
+   public void setAssignedAt(LocalDateTime assignedAt) {
+       this.assignedAt = assignedAt;
+   }
+}

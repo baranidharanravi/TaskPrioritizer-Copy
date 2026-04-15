@@ -1,0 +1,15 @@
+package com.taskprioritizer.repository;
+
+import com.taskprioritizer.entity.DelegationRequest;
+import com.taskprioritizer.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
+
+public interface DelegationRequestRepository extends JpaRepository<DelegationRequest, Long> {
+    List<DelegationRequest> findByRequestedBy(User user);
+
+    @Query("SELECT d FROM DelegationRequest d WHERE d.task.createdBy = :manager AND d.status = 'PENDING'")
+    List<DelegationRequest> findPendingByManager(@Param("manager") User manager);
+}

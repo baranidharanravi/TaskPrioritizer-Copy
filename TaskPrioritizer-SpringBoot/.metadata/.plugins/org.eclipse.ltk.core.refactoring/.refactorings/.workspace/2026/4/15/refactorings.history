@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Delete resource &apos;taskprioritize&apos;" deleteContents="false" description="Delete resource &apos;taskprioritize&apos;" element1="/taskprioritize" flags="7" id="org.eclipse.ltk.core.refactoring.delete.resources" resources="1" stamp="1775836674807"/>
+</session>

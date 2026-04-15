@@ -1,0 +1,79 @@
+package com.app.dailytask.seleniumtest;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.aspectj.lang.annotation.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.interactions.Actions;
+
+public class AdminPageTest {
+	
+	private WebDriver driver;
+	private Map<String, Object> vars;
+	JavascriptExecutor js;
+
+	@Before
+	public void setUp() {
+		driver = new ChromeDriver();
+		js = (JavascriptExecutor) driver;
+		vars = new HashMap<String, Object>();
+	}
+	
+	  @Test
+	  public void aDMINPAGETEST() {
+	    driver.get("http://localhost:3000/login");
+	    driver.manage().window().setSize(new Dimension(1442, 816));
+	    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("Ram Kumar");
+	    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Ramkumar@123");
+	    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).click();
+	    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("baranidharan253@gmail.com");
+	    driver.findElement(By.cssSelector(".bi")).click();
+	    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).click();
+	    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Barani@123");
+	    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys(Keys.ENTER);
+	    driver.findElement(By.cssSelector("tr:nth-child(1) .btn")).click();
+	    driver.findElement(By.cssSelector(".btn-close")).click();
+	    driver.findElement(By.linkText("Tasks")).click();
+	    driver.findElement(By.cssSelector("tr:nth-child(6) .btn")).click();
+	    driver.findElement(By.cssSelector(".form-select")).click();
+	    {
+	      WebElement dropdown = driver.findElement(By.cssSelector(".form-select"));
+	      dropdown.findElement(By.xpath("//option[. = 'Developer9']")).click();
+	    }
+	    driver.findElement(By.cssSelector(".btn-primary:nth-child(2)")).click();
+	    driver.findElement(By.linkText("Pending Requests")).click();
+	    driver.findElement(By.linkText("Team")).click();
+	    {
+	      WebElement element = driver.findElement(By.linkText("Team"));
+	      Actions builder = new Actions(driver);
+	      builder.moveToElement(element).perform();
+	    }
+	    {
+	      WebElement element = driver.findElement(By.tagName("body"));
+	      Actions builder = new Actions(driver);
+	      builder.moveToElement(element, 0, 0).perform();
+	    }
+	    driver.findElement(By.cssSelector("tr:nth-child(8) .btn")).click();
+	    driver.findElement(By.cssSelector(".logout-btn")).click();
+	    driver.findElement(By.cssSelector(".form-control:nth-child(2)")).sendKeys("baranidharan253@gmail.com");
+	    driver.findElement(By.cssSelector(".form-control:nth-child(1)")).sendKeys("Barani@123");
+	    driver.close();
+	  }
+	  @After
+	  public void tearDown() {
+	    driver.quit();
+	  }
+
+}

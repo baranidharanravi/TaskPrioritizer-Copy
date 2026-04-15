@@ -1,0 +1,8 @@
+package com.taskprioritizer.enums;
+
+public enum Quadrant {
+    DO_FIRST,   // Urgent + Important
+    SCHEDULE,   // Not Urgent + Important
+    DELEGATE,   // Urgent + Not Important
+    ELIMINATE   // Not Urgent + Not Important
+}

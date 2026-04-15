@@ -1,0 +1,31 @@
+package com.taskprioritizer.service;
+
+import com.taskprioritizer.enums.Quadrant;
+import com.taskprioritizer.enums.TaskImpact;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+
+@Service
+public class EisenhowerService {
+
+    private static final int URGENT_DAYS = 2;
+
+    /**
+     * Urgency  : deadline within 2 days
+     * Importance: impact == HIGH
+     * Q1 DO_FIRST  : urgent + important
+     * Q2 SCHEDULE  : not urgent + important
+     * Q3 DELEGATE  : urgent + not important
+     * Q4 ELIMINATE : not urgent + not important
+     */
+    public Quadrant calculateQuadrant(LocalDate deadline, TaskImpact impact) {
+        boolean urgent    = deadline != null && !deadline.isAfter(LocalDate.now().plusDays(URGENT_DAYS));
+        boolean important = (impact == TaskImpact.HIGH);
+
+        if (urgent && important)  return Quadrant.DO_FIRST;
+        if (!urgent && important) return Quadrant.SCHEDULE;
+        if (urgent)               return Quadrant.DELEGATE;
+        return Quadrant.ELIMINATE;
+    }
+}

@@ -1,0 +1,46 @@
+package com.dailytask.eisenhower.dto.response;
+import com.dailytask.eisenhower.enums.ImpactLevel;
+import com.dailytask.eisenhower.enums.Quadrant;
+import com.dailytask.eisenhower.enums.TaskStatus;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+public class TaskResponse {
+    private Long id;
+    private String title;
+    private String description;
+    private ImpactLevel impact;
+    private LocalDate deadline;
+    private TaskStatus status;
+    private String blockedReason;
+    private String droppedReason;
+    private boolean urgent;
+    private boolean important;
+    private Quadrant quadrant;
+    private boolean quadrantOverridden;
+    private LocalDate plannedDate;
+    private Long createdByManagerId;
+    private String createdByManagerUsername;
+    private Long assignedToDeveloperId;
+    private String assignedToDeveloperUsername;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    public Long getId() { return id; } public void setId(Long v) { this.id = v; }
+    public String getTitle() { return title; } public void setTitle(String v) { this.title = v; }
+    public String getDescription() { return description; } public void setDescription(String v) { this.description = v; }
+    public ImpactLevel getImpact() { return impact; } public void setImpact(ImpactLevel v) { this.impact = v; }
+    public LocalDate getDeadline() { return deadline; } public void setDeadline(LocalDate v) { this.deadline = v; }
+    public TaskStatus getStatus() { return status; } public void setStatus(TaskStatus v) { this.status = v; }
+    public String getBlockedReason() { return blockedReason; } public void setBlockedReason(String v) { this.blockedReason = v; }
+    public String getDroppedReason() { return droppedReason; } public void setDroppedReason(String v) { this.droppedReason = v; }
+    public boolean isUrgent() { return urgent; } public void setUrgent(boolean v) { this.urgent = v; }
+    public boolean isImportant() { return important; } public void setImportant(boolean v) { this.important = v; }
+    public Quadrant getQuadrant() { return quadrant; } public void setQuadrant(Quadrant v) { this.quadrant = v; }
+    public boolean isQuadrantOverridden() { return quadrantOverridden; } public void setQuadrantOverridden(boolean v) { this.quadrantOverridden = v; }
+    public LocalDate getPlannedDate() { return plannedDate; } public void setPlannedDate(LocalDate v) { this.plannedDate = v; }
+    public Long getCreatedByManagerId() { return createdByManagerId; } public void setCreatedByManagerId(Long v) { this.createdByManagerId = v; }
+    public String getCreatedByManagerUsername() { return createdByManagerUsername; } public void setCreatedByManagerUsername(String v) { this.createdByManagerUsername = v; }
+    public Long getAssignedToDeveloperId() { return assignedToDeveloperId; } public void setAssignedToDeveloperId(Long v) { this.assignedToDeveloperId = v; }
+    public String getAssignedToDeveloperUsername() { return assignedToDeveloperUsername; } public void setAssignedToDeveloperUsername(String v) { this.assignedToDeveloperUsername = v; }
+    public LocalDateTime getCreatedAt() { return createdAt; } public void setCreatedAt(LocalDateTime v) { this.createdAt = v; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; } public void setUpdatedAt(LocalDateTime v) { this.updatedAt = v; }
+}

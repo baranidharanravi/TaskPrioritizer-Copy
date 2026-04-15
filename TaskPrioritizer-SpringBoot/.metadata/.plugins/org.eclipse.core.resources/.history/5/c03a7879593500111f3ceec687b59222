@@ -1,0 +1,76 @@
+package com.taskprioritizer.service;
+
+import com.taskprioritizer.dto.CreateUserRequest;
+import com.taskprioritizer.entity.User;
+import com.taskprioritizer.enums.Role;
+import com.taskprioritizer.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class AdminService {
+
+    private final UserRepository  userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService    emailService;
+
+    public AdminService(UserRepository userRepository,
+                        PasswordEncoder passwordEncoder,
+                        EmailService emailService) {
+        this.userRepository  = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.emailService    = emailService;
+    }
+
+    public User createUser(CreateUserRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email already in use: " + request.getEmail());
+        }
+
+        String rawPassword = "Task@" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+
+        User user = new User();
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setRole(request.getRole());
+        user.setActive(true);
+        user.setFirstLogin(true);
+
+        user = userRepository.save(user);
+        emailService.sendCredentials(user.getEmail(), user.getName(), rawPassword);
+        return user;
+    }
+
+    public User updateUser(Long id, CreateUserRequest request) {
+        User user = getById(id);
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
+        return userRepository.save(user);
+    }
+
+    public User toggleUserStatus(Long id) {
+        User user = getById(id);
+        if (user.getRole() == Role.SUPER_ADMIN) {
+            throw new RuntimeException("Cannot disable Super Admin");
+        }
+        user.setActive(!user.isActive());
+        return userRepository.save(user);
+    }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public List<User> getUsersByRole(Role role) {
+        return userRepository.findByRole(role);
+    }
+
+    private User getById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found: " + id));
+    }
+}

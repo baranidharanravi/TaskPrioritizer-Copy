@@ -1,0 +1,20 @@
+package com.taskprioritizer.dto;
+
+import com.taskprioritizer.enums.TaskStatus;
+import jakarta.validation.constraints.NotNull;
+
+public class TaskStatusUpdateRequest {
+
+    @NotNull
+    private TaskStatus status;
+
+    private String blockedReason;
+
+    public TaskStatusUpdateRequest() {}
+
+    public TaskStatus getStatus() { return status; }
+    public void setStatus(TaskStatus status) { this.status = status; }
+
+    public String getBlockedReason() { return blockedReason; }
+    public void setBlockedReason(String blockedReason) { this.blockedReason = blockedReason; }
+}

@@ -1,0 +1,32 @@
+# ── Server ──────────────────────────────────────
+server.port=8080
+
+# ── MySQL DataSource ─────────────────────────────
+spring.datasource.url=jdbc:mysql://localhost:3306/dailytask_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=root
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# ── JPA / Hibernate ──────────────────────────────
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+# ── JWT ──────────────────────────────────────────
+# Use a 256-bit (32-char+) secret – change before production!
+app.jwt.secret=DailyTaskSecretKey2024!!VeryLong256BitKey#$%
+app.jwt.expiration-ms=86400000
+
+# ── Mail (Gmail example; use App Password) ────────
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=dharanbarani03@gmail.com
+spring.mail.password=jcjrqvjpfnavctut
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+
+# ── Admin Seed (override with env vars) ──────────
+# ADMIN_USERNAME=superadmin  (env)
+# ADMIN_EMAIL=admin@dailytask.com  (env)
+# ADMIN_PASSWORD=Admin@1234  (env)

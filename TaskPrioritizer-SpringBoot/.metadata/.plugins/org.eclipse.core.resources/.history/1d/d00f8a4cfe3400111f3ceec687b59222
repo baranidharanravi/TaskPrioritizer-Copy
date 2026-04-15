@@ -1,0 +1,5 @@
+package com.rvz.dto.response;
+
+public class TaskResponse {
+
+}

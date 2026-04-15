@@ -1,0 +1,94 @@
+package com.app.dailytask.manager;
+
+import com.app.dailytask.enums.RoleName;
+import com.app.dailytask.enums.TaskStatus;
+import com.app.dailytask.task.Task;
+import com.app.dailytask.task.TaskRepository;
+import com.app.dailytask.task.TaskService;
+import com.app.dailytask.user.User;
+import com.app.dailytask.user.UserRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class ManagerService {
+
+    private final TaskService taskService;
+    private final TaskRepository taskRepository;
+    private final UserRepository userRepository;
+    private final ManagerDeveloperMapRepository managerDevMapRepo;
+
+    public ManagerService(TaskService taskService,
+                          TaskRepository taskRepository,
+                          UserRepository userRepository,
+                          ManagerDeveloperMapRepository managerDevMapRepo) {
+        this.taskService = taskService;
+        this.taskRepository = taskRepository;
+        this.userRepository = userRepository;
+        this.managerDevMapRepo = managerDevMapRepo;
+    }
+
+    /** Create a task (not yet assigned). */
+    public Task createTask(Task task, User manager) {
+        task.setCreatedBy(manager);
+        task.setStatus(TaskStatus.CREATED);
+        return taskService.computeAndSave(task);
+    }
+
+    /** Assign task to a developer who belongs to this manager's team. */
+    public Task assignTask(Long taskId, Long developerId, User manager) {
+        Task task = taskService.findById(taskId);
+        if (!task.getCreatedBy().getId().equals(manager.getId())) {
+            throw new RuntimeException("Access denied: task was not created by you");
+        }
+        User developer = userRepository.findById(developerId)
+                .orElseThrow(() -> new RuntimeException("Developer not found: " + developerId));
+
+        managerDevMapRepo.findByManagerAndDeveloper(manager, developer)
+                .orElseThrow(() -> new RuntimeException("Developer is not in your team"));
+
+        task.setAssignedTo(developer);
+        taskService.recordAssignment(task, developer, manager);
+        return taskService.save(task);
+    }
+
+    /** All tasks assigned to this manager's developers. */
+    public List<Task> getManagerTasks(User manager) {
+        List<User> developers = managerDevMapRepo.findByManager(manager)
+                .stream()
+                .map(ManagerDeveloperMap::getDeveloper)
+                .collect(Collectors.toList());
+        if (developers.isEmpty()) return Collections.emptyList();
+        return taskRepository.findByAssignedToIn(developers);
+    }
+
+    /** Add a developer to this manager's team. */
+    public void addDeveloperToTeam(User manager, Long developerId) {
+        User developer = userRepository.findById(developerId)
+                .orElseThrow(() -> new RuntimeException("Developer not found: " + developerId));
+
+        boolean isDeveloper = developer.getRoles().stream()
+                .anyMatch(r -> r.getName() == RoleName.ROLE_DEVELOPER);
+        if (!isDeveloper) {
+            throw new RuntimeException("User " + developerId + " does not have ROLE_DEVELOPER");
+        }
+        if (managerDevMapRepo.findByManagerAndDeveloper(manager, developer).isPresent()) {
+            throw new RuntimeException("Developer is already in your team");
+        }
+        ManagerDeveloperMap map = new ManagerDeveloperMap();
+        map.setManager(manager);
+        map.setDeveloper(developer);
+        managerDevMapRepo.save(map);
+    }
+
+    /** List developers under this manager. */
+    public List<User> getMyDevelopers(User manager) {
+        return managerDevMapRepo.findByManager(manager)
+                .stream()
+                .map(ManagerDeveloperMap::getDeveloper)
+                .collect(Collectors.toList());
+    }
+}

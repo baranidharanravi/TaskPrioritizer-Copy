@@ -1,0 +1,5 @@
+package com.app.dailytask.seleniumtest;
+
+public class AdminPageTest {
+
+}

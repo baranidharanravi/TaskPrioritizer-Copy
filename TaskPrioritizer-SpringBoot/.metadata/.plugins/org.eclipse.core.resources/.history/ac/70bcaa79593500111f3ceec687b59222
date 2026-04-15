@@ -1,0 +1,39 @@
+package com.taskprioritizer.dto;
+
+import com.taskprioritizer.enums.TaskImpact;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
+
+public class TaskRequest {
+
+    @NotBlank
+    private String title;
+
+    private String description;
+
+    @NotNull
+    private LocalDate deadline;
+
+    @NotNull
+    private TaskImpact impact;
+
+    private Long assignedToId;
+
+    public TaskRequest() {}
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public LocalDate getDeadline() { return deadline; }
+    public void setDeadline(LocalDate deadline) { this.deadline = deadline; }
+
+    public TaskImpact getImpact() { return impact; }
+    public void setImpact(TaskImpact impact) { this.impact = impact; }
+
+    public Long getAssignedToId() { return assignedToId; }
+    public void setAssignedToId(Long assignedToId) { this.assignedToId = assignedToId; }
+}

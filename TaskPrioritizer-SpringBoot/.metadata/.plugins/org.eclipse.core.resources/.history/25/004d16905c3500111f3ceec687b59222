@@ -1,0 +1,36 @@
+# ─── Server ───────────────────────────────────────────────────────────────────
+server.port=8080
+
+# ─── Database ─────────────────────────────────────────────────────────────────
+spring.datasource.url=jdbc:mysql://localhost:3306/eisenhower_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=root
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# ─── JPA / Hibernate ──────────────────────────────────────────────────────────
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+# ─── JWT ──────────────────────────────────────────────────────────────────────
+app.jwt.secret=ThisIsAVerySecretKeyForJWTTokenGenerationMustBe256BitsLong!123456
+app.jwt.expirationMinutes=1440
+
+# ─── CORS ─────────────────────────────────────────────────────────────────────
+app.cors.allowedOrigins=http://localhost:3000
+
+# ─── Mail ─────────────────────────────────────────────────────────────────────
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=baranidharanravi253@gmail.com
+spring.mail.password=nozk jsyf lbkl qlkm
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+app.mail.loginUrl=http://localhost:3000/login
+
+# ─── Admin Seeder ─────────────────────────────────────────────────────────────
+app.seed.admin.enabled=true
+app.seed.admin.username=superadmin
+app.seed.admin.email=superadmin@eisenhower.com
+app.seed.admin.password=SuperAdmin@123

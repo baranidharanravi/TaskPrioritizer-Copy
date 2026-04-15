@@ -1,0 +1,174 @@
+package com.taskprioritizer.service;
+
+import com.taskprioritizer.dto.AssignRequestDto;
+import com.taskprioritizer.dto.TaskRequest;
+import com.taskprioritizer.entity.*;
+import com.taskprioritizer.enums.*;
+import com.taskprioritizer.repository.*;
+import org.springframework.stereotype.Service;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class ManagerService {
+
+    private final TaskRepository              taskRepo;
+    private final UserRepository              userRepo;
+    private final DelegationRequestRepository delegationRepo;
+    private final DropRequestRepository       dropRepo;
+    private final EisenhowerService           eisenhowerService;
+
+    public ManagerService(TaskRepository taskRepo,
+                          UserRepository userRepo,
+                          DelegationRequestRepository delegationRepo,
+                          DropRequestRepository dropRepo,
+                          EisenhowerService eisenhowerService) {
+        this.taskRepo         = taskRepo;
+        this.userRepo         = userRepo;
+        this.delegationRepo   = delegationRepo;
+        this.dropRepo         = dropRepo;
+        this.eisenhowerService = eisenhowerService;
+    }
+
+    // ── Task CRUD ────────────────────────────────────────────────────────
+    public Task createTask(String managerEmail, TaskRequest req) {
+        User manager  = byEmail(managerEmail);
+        User assignee = req.getAssignedToId() != null ? activeUser(req.getAssignedToId()) : null;
+
+        Task task = new Task();
+        task.setTitle(req.getTitle());
+        task.setDescription(req.getDescription());
+        task.setDeadline(req.getDeadline());
+        task.setImpact(req.getImpact());
+        task.setStatus(TaskStatus.CREATED);
+        task.setQuadrant(eisenhowerService.calculateQuadrant(req.getDeadline(), req.getImpact()));
+        task.setCreatedBy(manager);
+        task.setAssignedTo(assignee);
+        return taskRepo.save(task);
+    }
+
+    public Task updateTask(Long id, TaskRequest req) {
+        Task task = taskById(id);
+        task.setTitle(req.getTitle());
+        task.setDescription(req.getDescription());
+        task.setDeadline(req.getDeadline());
+        task.setImpact(req.getImpact());
+        task.setQuadrant(eisenhowerService.calculateQuadrant(req.getDeadline(), req.getImpact()));
+        if (req.getAssignedToId() != null) {
+            task.setAssignedTo(activeUser(req.getAssignedToId()));
+        }
+        return taskRepo.save(task);
+    }
+
+    public Task assignTask(Long taskId, AssignRequestDto req) {
+        Task task = taskById(taskId);
+        task.setAssignedTo(activeUser(req.getDeveloperId()));
+        return taskRepo.save(task);
+    }
+
+    public List<Task> getMyTeamTasks(String email) {
+        return taskRepo.findByCreatedBy(byEmail(email));
+    }
+
+    public List<User> getMyDevelopers() {
+        return userRepo.findByRoleAndActive(Role.DEVELOPER, true);
+    }
+
+    // ── Delegation ───────────────────────────────────────────────────────
+    public List<DelegationRequest> getPendingDelegations(String email) {
+        return delegationRepo.findPendingByManager(byEmail(email));
+    }
+
+    public DelegationRequest approveDelegation(Long requestId, Long newDeveloperId) {
+        DelegationRequest dr = delegationById(requestId);
+        assertPending(dr.getStatus());
+        dr.setStatus(RequestStatus.APPROVED);
+        dr.getTask().setAssignedTo(activeUser(newDeveloperId));
+        taskRepo.save(dr.getTask());
+        return delegationRepo.save(dr);
+    }
+
+    public DelegationRequest rejectDelegation(Long requestId) {
+        DelegationRequest dr = delegationById(requestId);
+        assertPending(dr.getStatus());
+        dr.setStatus(RequestStatus.REJECTED);
+        return delegationRepo.save(dr);
+    }
+
+    // ── Drop ─────────────────────────────────────────────────────────────
+    public List<DropRequest> getPendingDrops(String email) {
+        return dropRepo.findPendingByManager(byEmail(email));
+    }
+
+    public DropRequest approveDrop(Long requestId) {
+        DropRequest dr = dropById(requestId);
+        assertPending(dr.getStatus());
+        dr.setStatus(RequestStatus.APPROVED);
+        dr.getTask().setStatus(TaskStatus.COMPLETED);
+        dr.getTask().setAssignedTo(null);
+        taskRepo.save(dr.getTask());
+        return dropRepo.save(dr);
+    }
+
+    public DropRequest rejectDrop(Long requestId) {
+        DropRequest dr = dropById(requestId);
+        assertPending(dr.getStatus());
+        dr.setStatus(RequestStatus.REJECTED);
+        return dropRepo.save(dr);
+    }
+
+    // ── Dashboard ────────────────────────────────────────────────────────
+    public Map<String, Object> getDashboard(String email) {
+        User manager    = byEmail(email);
+        List<Task> tasks = taskRepo.findByCreatedBy(manager);
+
+        Map<String, Long> byStatus = new LinkedHashMap<>();
+        for (TaskStatus s : TaskStatus.values()) {
+            long count = tasks.stream().filter(t -> t.getStatus() == s).count();
+            byStatus.put(s.name(), count);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("totalTasks",                tasks.size());
+        result.put("byStatus",                  byStatus);
+        result.put("pendingDelegationRequests", delegationRepo.findPendingByManager(manager).size());
+        result.put("pendingDropRequests",       dropRepo.findPendingByManager(manager).size());
+        return result;
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+    private User byEmail(String email) {
+        return userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    private User activeUser(Long id) {
+        User u = userRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found: " + id));
+        if (!u.isActive()) throw new RuntimeException("User is inactive");
+        return u;
+    }
+
+    private Task taskById(Long id) {
+        return taskRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found: " + id));
+    }
+
+    private DelegationRequest delegationById(Long id) {
+        return delegationRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Delegation request not found"));
+    }
+
+    private DropRequest dropById(Long id) {
+        return dropRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Drop request not found"));
+    }
+
+    private void assertPending(RequestStatus status) {
+        if (status != RequestStatus.PENDING) {
+            throw new RuntimeException("Request has already been processed");
+        }
+    }
+}

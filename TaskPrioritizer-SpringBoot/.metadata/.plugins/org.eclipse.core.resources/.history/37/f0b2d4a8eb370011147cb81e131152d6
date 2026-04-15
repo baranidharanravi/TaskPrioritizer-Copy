@@ -1,0 +1,102 @@
+package com.app.dailytask;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.app.dailytask.admin.AdminController;
+import com.app.dailytask.admin.AdminService;
+import com.app.dailytask.admin.CreateUserDto;
+import com.app.dailytask.enums.RoleName;
+import com.app.dailytask.user.User;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+@WebMvcTest(AdminController.class)
+class AdminControllerTest {
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@MockBean
+	private AdminService adminService;
+
+	@Autowired
+	private ObjectMapper objectMapper;
+
+	@Test
+	@WithMockUser(roles = "SUPER_ADMIN")
+	void userCreationValidInput() throws Exception {
+
+		CreateUserDto dto = new CreateUserDto();
+		dto.setUsername("testuser");
+		dto.setEmail("test@test.com");
+		dto.setRoleName(RoleName.ROLE_MANAGER);
+
+		User user = new User();
+		user.setId(1L);
+		user.setUsername("testuser");
+		user.setEmail("test@test.com");
+		user.setEnabled(true);
+
+		Mockito.when(adminService.createUser("testuser", "test@test.com", RoleName.ROLE_MANAGER)).thenReturn(user);
+
+		mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(dto))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.username").value("testuser"))
+				.andExpect(jsonPath("$.email").value("test@test.com"));
+	}
+
+	@Test
+	@WithMockUser(roles = "SUPER_ADMIN")
+	void userCreationInvalidInput() throws Exception {
+
+		CreateUserDto dto = new CreateUserDto();
+		dto.setUsername("");
+		dto.setEmail("invalidEmail");
+		dto.setRoleName(null);
+
+		mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	@WithMockUser(roles = "SUPER_ADMIN")
+	void getAllUsersList() throws Exception {
+
+		Mockito.when(adminService.getAllUsers()).thenReturn(java.util.List.of(new User(), new User()));
+
+		mockMvc.perform(get("/api/admin/users")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
+	}
+
+	@Test
+	@WithMockUser(roles = "SUPER_ADMIN")
+	void toggleEnable_shouldReturnStatus() throws Exception {
+
+		User user = new User();
+		user.setId(5L);
+		user.setUsername("admin");
+		user.setEnabled(false);
+
+		Mockito.when(adminService.toggleEnable(5L)).thenReturn(user);
+
+		mockMvc.perform(patch("/api/admin/users/5/enable")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.userId").value(5)).andExpect(jsonPath("$.enabled").value(false));
+	}
+
+	@Test
+	void createUser_shouldReturn403_whenUnauthorized() throws Exception {
+
+		mockMvc.perform(post("/api/admin/users")).andExpect(status().isForbidden());
+	}
+}

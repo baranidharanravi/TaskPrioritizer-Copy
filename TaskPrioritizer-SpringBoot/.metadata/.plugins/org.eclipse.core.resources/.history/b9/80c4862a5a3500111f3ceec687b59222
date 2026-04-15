@@ -1,0 +1,68 @@
+package com.dailytask.eisenhower.config;
+
+import com.dailytask.eisenhower.entity.Role;
+import com.dailytask.eisenhower.entity.User;
+import com.dailytask.eisenhower.enums.RoleName;
+import com.dailytask.eisenhower.repository.RoleRepository;
+import com.dailytask.eisenhower.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.Set;
+
+@Component
+public class AdminSeeder implements CommandLineRunner {
+
+    private final RoleRepository roleRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.seed.admin.enabled}")
+    private boolean seedEnabled;
+
+    @Value("${app.seed.admin.username}")
+    private String adminUsername;
+
+    @Value("${app.seed.admin.email}")
+    private String adminEmail;
+
+    @Value("${app.seed.admin.password}")
+    private String adminPassword;
+
+    public AdminSeeder(RoleRepository roleRepository,
+                       UserRepository userRepository,
+                       PasswordEncoder passwordEncoder) {
+        this.roleRepository = roleRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    @Transactional
+    public void run(String... args) {
+        if (!seedEnabled) return;
+
+        for (RoleName roleName : RoleName.values()) {
+            if (roleRepository.findByRoleName(roleName).isEmpty()) {
+                roleRepository.save(new Role(roleName));
+            }
+        }
+
+        if (userRepository.findByUsername(adminUsername).isEmpty()) {
+            Role superAdminRole = roleRepository.findByRoleName(RoleName.SUPER_ADMIN)
+                    .orElseThrow(() -> new RuntimeException("SUPER_ADMIN role not found"));
+
+            User admin = new User();
+            admin.setUsername(adminUsername);
+            admin.setEmail(adminEmail);
+            admin.setPassword(passwordEncoder.encode(adminPassword));
+            admin.setEnabled(true);
+            admin.setFirstLogin(false);
+            admin.setRoles(Set.of(superAdminRole));
+            userRepository.save(admin);
+            System.out.println("[AdminSeeder] SUPER_ADMIN seeded: " + adminUsername);
+        }
+    }
+}

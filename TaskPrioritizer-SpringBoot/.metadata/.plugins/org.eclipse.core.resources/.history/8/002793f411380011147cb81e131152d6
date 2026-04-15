@@ -1,0 +1,41 @@
+package com.app.dailytask.seleniumtest;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+class LoginPageTest {
+	protected WebDriver driver;
+
+	@BeforeEach
+	void setup() {
+
+		driver = new ChromeDriver();
+		driver.get("http://localhost:3000/login"); // React login page
+	}
+
+
+	  @Test
+	    void shouldNotSubmitWhenFieldsAreEmpty() {
+	        driver.findElement(By.xpath("//button[contains(text(),'Sign In')]")).click();
+
+	        // Expect validation message
+	        WebElement error = driver.findElement(By.className("error-message"));
+	        assertTrue(error.isDisplayed());
+	    }
+
+	@AfterEach
+	void tearDown() {
+		if (driver != null) {
+			driver.quit();
+		}
+	}
+	
+
+}
